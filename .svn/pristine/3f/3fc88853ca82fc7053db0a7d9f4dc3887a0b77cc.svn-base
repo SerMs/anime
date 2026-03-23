@@ -1,0 +1,299 @@
+<template>
+  <div class="filter-bar">
+    <!-- 搜索框 -->
+    <!-- <div class="search-item">
+      <i class="el-icon-search search-icon"></i>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="搜索..."
+        v-model="searchText"
+      />
+    </div> -->
+    <div class="search-item2">
+      <i class="el-icon-search search-icon"></i>
+    </div>
+
+    <!-- 时间筛选 -->
+    <div class="filter-item" @click.stop="toggleDropdown('time')" ref="timeRef">
+      <span class="filter-text">时间</span>
+      <i
+        class="el-icon-arrow-down arrow-icon"
+        :class="{ active: activeDropdown === 'time' }"
+      ></i>
+      <!-- 时间下拉面板 -->
+      <div class="dropdown-panel" v-show="activeDropdown === 'time'">
+        <div
+          class="dropdown-item"
+          v-for="item in timeOptions"
+          :key="item.value"
+          @click="selectOption('time', item)"
+          :class="{ selected: selectedTime.value === item.value }"
+        >
+          {{ item.label }}
+        </div>
+      </div>
+    </div>
+
+    <!-- 生成类型筛选 -->
+    <div class="filter-item" @click.stop="toggleDropdown('type')" ref="typeRef">
+      <span class="filter-text">生成类型</span>
+      <i
+        class="el-icon-arrow-down arrow-icon"
+        :class="{ active: activeDropdown === 'type' }"
+      ></i>
+      <!-- 生成类型下拉面板 -->
+      <div class="dropdown-panel" v-show="activeDropdown === 'type'">
+        <div
+          class="dropdown-item"
+          v-for="item in typeOptions"
+          :key="item.value"
+          @click="selectOption('type', item)"
+          :class="{ selected: selectedType.value === item.value }"
+        >
+          {{ item.label }}
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作类型筛选 -->
+    <div
+      class="filter-item"
+      @click.stop="toggleDropdown('operation')"
+      ref="operationRef"
+    >
+      <span class="filter-text">操作类型</span>
+      <i
+        class="el-icon-arrow-down arrow-icon"
+        :class="{ active: activeDropdown === 'operation' }"
+      ></i>
+      <!-- 操作类型下拉面板 -->
+      <div class="dropdown-panel" v-show="activeDropdown === 'operation'">
+        <div
+          class="dropdown-item"
+          v-for="item in operationOptions"
+          :key="item.value"
+          @click="selectOption('operation', item)"
+          :class="{ selected: selectedOperation.value === item.value }"
+        >
+          {{ item.label }}
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: "FilterBar",
+  data() {
+    return {
+      // 搜索文本
+      searchText: "",
+      // 当前展开的下拉菜单
+      activeDropdown: null,
+      // 时间筛选选项
+      timeOptions: [
+        { label: "全部时间", value: "all" },
+        { label: "今天", value: "today" },
+        { label: "昨天", value: "yesterday" },
+        { label: "近7天", value: "7days" },
+        { label: "近30天", value: "30days" }
+      ],
+      // 生成类型筛选选项
+      typeOptions: [
+        { label: "全部类型", value: "all" },
+        { label: "类型1", value: "type1" },
+        { label: "类型2", value: "type2" },
+        { label: "类型3", value: "type3" }
+      ],
+      // 操作类型筛选选项
+      operationOptions: [
+        { label: "全部操作", value: "all" },
+        { label: "生成", value: "generate" },
+        { label: "下载", value: "download" }
+      ],
+      // 选中的选项
+      selectedTime: { label: "全部时间", value: "all" },
+      selectedType: { label: "全部类型", value: "all" },
+      selectedOperation: { label: "全部操作", value: "all" }
+    };
+  },
+  methods: {
+    toggleDropdown(type) {
+      // 点击当前展开的菜单则关闭，否则切换
+      this.activeDropdown = this.activeDropdown === type ? null : type;
+
+      // 点击外部关闭下拉菜单
+      document.addEventListener("click", this.closeDropdownOutside);
+    },
+    // 点击外部关闭下拉
+    closeDropdownOutside(e) {
+      const timeEl = this.$refs.timeRef;
+      const typeEl = this.$refs.typeRef;
+      const operationEl = this.$refs.operationRef;
+
+      if (
+        timeEl &&
+        !timeEl.contains(e.target) &&
+        typeEl &&
+        !typeEl.contains(e.target) &&
+        operationEl &&
+        !operationEl.contains(e.target)
+      ) {
+        this.activeDropdown = null;
+        document.removeEventListener("click", this.closeDropdownOutside);
+      }
+    },
+    // 选择下拉选项
+    selectOption(type, item) {
+      this[`selected${type.charAt(0).toUpperCase() + type.slice(1)}`] = item;
+      this.activeDropdown = null;
+
+      // 抛出选择事件，父组件可监听
+      this.$emit("select", { type, value: item.value, label: item.label });
+    }
+  },
+  beforeDestroy() {
+    // 移除事件监听，防止内存泄漏
+    document.removeEventListener("click", this.closeDropdownOutside);
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+// 全局变量
+$bg-main: #121420; // 筛选栏背景
+$dropdown-bg: #181a28; // 下拉面板背景
+$text-light: #ffffff; // 普通文字颜色
+$text-white: #ffffff; // 选中文字颜色
+$border-color: rgba(255, 255, 255, 0.1); // 边框颜色
+$hover-bg: rgba(255, 255, 255, 0.05); // 悬停背景
+$selected-bg: rgba(0, 196, 249, 0.15); // 选中背景
+$primary-color: #00c4f9; // 主题蓝
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  background: $bg-main;
+  border-radius: 8px;
+  padding: 0 24px;
+  height: 40px;
+  width: fit-content;
+  gap: 32px;
+  background: #252528;
+  border-radius: 10px;
+  position: relative; // 为下拉面板提供定位上下文
+}
+
+// 搜索框
+.search-item {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  height: 32px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  width: 180px;
+
+  .search-icon {
+    color: $text-light;
+    font-size: 16px;
+    margin-right: 8px;
+  }
+
+  .search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: $text-light;
+    font-size: 14px;
+    outline: none;
+
+    &::placeholder {
+      color: #888c9e;
+      font-size: 14px;
+    }
+  }
+}
+
+.search-item2 {
+  color: $text-light;
+  font-size: 16px;
+  margin-right: 8px;
+}
+
+// 筛选项
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  height: 32px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+  position: relative; // 下拉面板相对该元素定位
+
+  &:hover {
+    background: $hover-bg;
+  }
+
+  .filter-text {
+    color: $text-light;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .arrow-icon {
+    color: $text-light;
+    font-size: 12px;
+    transition: transform 0.2s;
+
+    &.active {
+      transform: rotate(180deg);
+      color: $primary-color;
+    }
+  }
+
+  // 下拉面板
+  .dropdown-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    background: $dropdown-bg;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    width: 160px;
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 999;
+    padding: 4px 0;
+
+    // 隐藏下拉面板滚动条
+    &::-webkit-scrollbar {
+      width: 0;
+    }
+    scrollbar-width: none;
+
+    // 下拉选项
+    .dropdown-item {
+      padding: 8px 16px;
+      font-size: 14px;
+      color: $text-light;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        background: $hover-bg;
+        color: $text-white;
+      }
+
+      &.selected {
+        background: $selected-bg;
+        color: $primary-color;
+      }
+    }
+  }
+}
+</style>

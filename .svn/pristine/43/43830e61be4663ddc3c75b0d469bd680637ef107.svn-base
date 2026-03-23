@@ -1,0 +1,26 @@
+const state = {
+  winWidth: 1366, // 浏览器窗口 长 分辨率
+  winHeight: 768, // 浏览器窗口 高 分辨率
+  teamData: {},
+  userData: {},
+};
+
+const mutations = {
+	setTeamData(state,data){
+		console.log("setTeamData", data)
+		state.teamData = data;
+	},
+	setUserData(state,data){
+		console.log("setTeamData", data)
+		state.userData = data;
+	},
+};
+
+const actions = {};
+
+export default {
+  namespaced: true,
+  state,
+  mutations,
+  actions
+};

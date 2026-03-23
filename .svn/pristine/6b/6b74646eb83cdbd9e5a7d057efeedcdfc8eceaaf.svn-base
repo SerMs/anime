@@ -1,0 +1,528 @@
+<template>
+  <div class="custom-date-range-selector">
+    <!-- 触发按钮 -->
+    <div class="trigger el-button el-button--text operation-text" @click="toggleMainDropdown">
+      {{ displayText }}
+      <i class="el-icon-arrow-down" style="margin-left: 5px;"></i>
+    </div>
+
+    <!-- 主下拉面板（输入框+快捷选项） -->
+    <div v-show="isMainDropdownOpen" class="main-dropdown-panel">
+      <!-- 1. 日期输入框区域 -->
+      <div class="date-input-group">
+        <input
+          type="text"
+          v-model="startDateText"
+          class="date-input"
+          placeholder="开始日期"
+          @click="openCalendar('start')"
+          readonly
+        />
+        <span class="separator">至</span>
+        <input
+          type="text"
+          v-model="endDateText"
+          class="date-input"
+          placeholder="结束日期"
+          @click="openCalendar('end')"
+          readonly
+        />
+        <i class="el-icon-time calendar-icon" @click="openCalendar('start')"></i>
+      </div>
+
+      <!-- 图1：默认只显示快捷项 -->
+      <div v-show="!isCalendarOpen" class="shortcut-options-only">
+        <div class="shortcut-item" @click="selectToday">今天</div>
+        <div class="shortcut-item" @click="selectLast7">近7天</div>
+        <div class="shortcut-item" @click="selectLast30">近30天</div>
+        <div class="shortcut-item" @click="selectLast90">近90天</div>
+      </div>
+
+      <!-- 图2：点击输入框/图标后展开日历 -->
+      <div v-show="isCalendarOpen" class="panel-body">
+        <!-- 左侧：双月日历 -->
+        <div class="calendar-panel">
+          <div class="calendar-body">
+            <!-- 左日历：当前月 -->
+            <div class="calendar-month">
+              <div class="month-nav">
+                <span class="nav-btn" @click="prevMonth">«</span>
+                <span class="nav-btn" @click="prevMonthShort">‹</span>
+                <span class="month-title">{{ leftMonth }}</span>
+              </div>
+              <div class="calendar-week">
+                <span v-for="w in weekDays" :key="w" class="week-day">{{ w }}</span>
+              </div>
+              <div class="calendar-days">
+                <span
+                  v-for="day in leftDays"
+                  :key="day.date"
+                  class="calendar-day"
+                  :class="{
+                    active: day.isActive,
+                    selected: day.isSelected,
+                    start: day.isStart,
+                    end: day.isEnd,
+                    inRange: day.isInRange,
+                    disabled: day.isDisabled
+                  }"
+                  @click="selectDay(day)"
+                >
+                  {{ day.day }}
+                </span>
+              </div>
+            </div>
+
+            <!-- 右日历：下一月 -->
+            <div class="calendar-month">
+              <div class="month-nav">
+                <span class="month-title">{{ rightMonth }}</span>
+                <span class="nav-btn" @click="nextMonthShort">›</span>
+                <span class="nav-btn" @click="nextMonth">»</span>
+              </div>
+              <div class="calendar-week">
+                <span v-for="w in weekDays" :key="w" class="week-day">{{ w }}</span>
+              </div>
+              <div class="calendar-days">
+                <span
+                  v-for="day in rightDays"
+                  :key="day.date"
+                  class="calendar-day"
+                  :class="{
+                    active: day.isActive,
+                    selected: day.isSelected,
+                    start: day.isStart,
+                    end: day.isEnd,
+                    inRange: day.isInRange,
+                    disabled: day.isDisabled
+                  }"
+                  @click="selectDay(day)"
+                >
+                  {{ day.day }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：快捷选项 -->
+        <div class="shortcut-options">
+          <div class="shortcut-item" @click="selectToday">今天</div>
+          <div class="shortcut-item" @click="selectLast7">近7天</div>
+          <div class="shortcut-item" @click="selectLast30">近30天</div>
+          <div class="shortcut-item" @click="selectLast90">近90天</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'DateRangeSelector',
+  data() {
+    return {
+      isMainDropdownOpen: false,
+      isCalendarOpen: false,
+      displayText: '时间',
+      startDateText: '',
+      endDateText: '',
+      startDate: '',
+      endDate: '',
+      currentDate: new Date(),
+      weekDays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+    }
+  },
+  computed: {
+    leftMonth() {
+      return `${this.currentDate.getFullYear()}年 ${this.getMonthAbbr(this.currentDate.getMonth())}`
+    },
+    rightMonth() {
+      const nextMonth = new Date(this.currentDate)
+      nextMonth.setMonth(this.currentDate.getMonth() + 1)
+      return `${nextMonth.getFullYear()}年 ${this.getMonthAbbr(nextMonth.getMonth())}`
+    },
+    leftDays() {
+      return this.getMonthDays(this.currentDate)
+    },
+    rightDays() {
+      const nextMonth = new Date(this.currentDate)
+      nextMonth.setMonth(this.currentDate.getMonth() + 1)
+      return this.getMonthDays(nextMonth)
+    }
+  },
+  mounted() {
+    document.addEventListener('click', this.handleClickOutside)
+  },
+  beforeDestroy() {
+    document.removeEventListener('click', this.handleClickOutside)
+  },
+  methods: {
+    toggleMainDropdown() {
+      this.isMainDropdownOpen = !this.isMainDropdownOpen
+      if (!this.isMainDropdownOpen) this.isCalendarOpen = false
+    },
+    openCalendar(which) {
+      if (!this.isMainDropdownOpen) this.isMainDropdownOpen = true
+      this.isCalendarOpen = true
+
+      // 点击开始日期：重置为重新选择范围
+      if (which === 'start') {
+        this.startDate = ''
+        this.endDate = ''
+        this.startDateText = ''
+        this.endDateText = ''
+        return
+      }
+
+      // 点击结束日期：若已有完整范围，则保留开始、清空结束重新选
+      if (which === 'end') {
+        if (this.startDate && this.endDate) {
+          this.endDate = ''
+          this.endDateText = ''
+        }
+      }
+    },
+    handleClickOutside(e) {
+      const el = this.$el
+      if (!el.contains(e.target)) {
+        this.isMainDropdownOpen = false
+        this.isCalendarOpen = false
+      }
+    },
+    getMonthAbbr(month) {
+      const abbr = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      return abbr[month]
+    },
+    fmtDate(date) {
+      return `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`
+    },
+    parseDateStr(dateStr) {
+      // 用本地 00:00 避免时区导致的 off-by-one
+      const [y, m, d] = dateStr.split('-').map(n => Number(n))
+      return new Date(y, (m || 1) - 1, d || 1, 0, 0, 0, 0)
+    },
+    getMonthDays(date) {
+      const year = date.getFullYear()
+      const month = date.getMonth()
+      const firstDay = new Date(year, month, 1)
+      const lastDay = new Date(year, month + 1, 0)
+      const days = []
+
+      // 补上月末
+      const firstWeekDay = firstDay.getDay()
+      for (let i = 0; i < firstWeekDay; i++) {
+        const d = new Date(firstDay)
+        d.setDate(d.getDate() - (firstWeekDay - i))
+        days.push({ date: this.fmtDate(d), day: d.getDate(), isDisabled: true })
+      }
+
+      // 当前月
+      for (let i = 1; i <= lastDay.getDate(); i++) {
+        const d = new Date(year, month, i)
+        const dateStr = this.fmtDate(d)
+        const start = this.startDate ? this.parseDateStr(this.startDate) : null
+        const end = this.endDate ? this.parseDateStr(this.endDate) : null
+        days.push({
+          date: dateStr,
+          day: i,
+          isActive: dateStr === this.fmtDate(new Date()),
+          isSelected: dateStr === this.startDate || dateStr === this.endDate,
+          isStart: dateStr === this.startDate,
+          isEnd: dateStr === this.endDate,
+          isInRange: !!(start && end && d >= start && d <= end),
+          isDisabled: false
+        })
+      }
+
+      // 补下月初
+      const lastWeekDay = lastDay.getDay()
+      for (let i = 1; i < 7 - lastWeekDay; i++) {
+        const d = new Date(lastDay)
+        d.setDate(d.getDate() + i)
+        days.push({ date: this.fmtDate(d), day: d.getDate(), isDisabled: true })
+      }
+      return days
+    },
+    prevMonth() {
+      const d = new Date(this.currentDate)
+      d.setMonth(d.getMonth() - 12)
+      this.currentDate = d
+    },
+    prevMonthShort() {
+      const d = new Date(this.currentDate)
+      d.setMonth(d.getMonth() - 1)
+      this.currentDate = d
+    },
+    nextMonth() {
+      const d = new Date(this.currentDate)
+      d.setMonth(d.getMonth() + 12)
+      this.currentDate = d
+    },
+    nextMonthShort() {
+      const d = new Date(this.currentDate)
+      d.setMonth(d.getMonth() + 1)
+      this.currentDate = d
+    },
+    selectDay(day) {
+      if (day.isDisabled) return
+      // 规则：第一次点设开始；第二次点设结束；若结束早于开始则自动交换
+      if (!this.startDate || (this.startDate && this.endDate)) {
+        this.startDate = day.date
+        this.endDate = ''
+        this.startDateText = day.date
+        this.endDateText = ''
+        return
+      }
+      this.endDate = day.date
+      const start = this.parseDateStr(this.startDate)
+      const end = this.parseDateStr(this.endDate)
+      if (end < start) {
+        const tmp = this.startDate
+        this.startDate = this.endDate
+        this.endDate = tmp
+      }
+      this.startDateText = this.startDate
+      this.endDateText = this.endDate
+      this.displayText = `${this.startDate} ~ ${this.endDate}`
+      this.$emit('confirm', { type: 'custom', start: this.startDate, end: this.endDate })
+      // 图3：选完结束日期后关闭面板
+      this.isCalendarOpen = false
+      this.isMainDropdownOpen = false
+    },
+    confirmCustom() {
+      if (!this.startDate || !this.endDate) {
+        // 移除可选链，改用传统判断
+        if (this.$message) {
+          this.$message.warning('请选择完整的日期范围')
+        }
+        return
+      }
+      this.displayText = `${this.startDate} 至 ${this.endDate}`
+      this.$emit('confirm', { type: 'custom', start: this.startDate, end: this.endDate })
+      this.isMainDropdownOpen = false
+    },
+    selectToday() {
+      const date = this.fmtDate(new Date())
+      this.startDate = this.endDate = date
+      this.startDateText = this.endDateText = date
+      this.displayText = `${date} ~ ${date}`
+      this.$emit('confirm', { type: 'today', start: date, end: date })
+      this.isMainDropdownOpen = false
+      this.isCalendarOpen = false
+    },
+    selectLast7() {
+      const end = this.fmtDate(new Date())
+      const start = this.fmtDate(new Date(Date.now() - 6*24*60*60*1000))
+      this.startDate = start
+      this.endDate = end
+      this.startDateText = start
+      this.endDateText = end
+      this.displayText = `${start} ~ ${end}`
+      this.$emit('confirm', { type: 'last7', start, end })
+      this.isMainDropdownOpen = false
+      this.isCalendarOpen = false
+    },
+    selectLast30() {
+      const end = this.fmtDate(new Date())
+      const start = this.fmtDate(new Date(Date.now() - 29*24*60*60*1000))
+      this.startDate = start
+      this.endDate = end
+      this.startDateText = start
+      this.endDateText = end
+      this.displayText = `${start} ~ ${end}`
+      this.$emit('confirm', { type: 'last30', start, end })
+      this.isMainDropdownOpen = false
+      this.isCalendarOpen = false
+    },
+    selectLast90() {
+      const end = this.fmtDate(new Date())
+      const start = this.fmtDate(new Date(Date.now() - 89*24*60*60*1000))
+      this.startDate = start
+      this.endDate = end
+      this.startDateText = start
+      this.endDateText = end
+      this.displayText = `${start} ~ ${end}`
+      this.$emit('confirm', { type: 'last90', start, end })
+      this.isMainDropdownOpen = false
+      this.isCalendarOpen = false
+    }
+  }
+}
+</script>
+
+<style scoped>
+.custom-date-range-selector {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.trigger {
+  cursor: pointer;
+  color: #409eff;
+  line-height: 1;
+  padding: 12px 20px;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+}
+.trigger:hover {
+  color: #66b1ff;
+}
+
+/* 主下拉面板：深色半透明 */
+.main-dropdown-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  transform: translateY(2px);
+  width: 720px;
+  padding: 15px;
+  background: rgba(30, 30, 46, 0.95);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  z-index: 9999;
+  color: #fff;
+}
+
+.date-input-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.date-input {
+  flex: 1;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+.date-input::placeholder {
+  color: rgba(255,255,255,0.5);
+}
+.separator {
+  margin: 0 10px;
+  color: rgba(255,255,255,0.5);
+}
+.calendar-icon {
+  color: rgba(255,255,255,0.5);
+}
+
+.panel-body {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.shortcut-options-only {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shortcut-options {
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255,255,255,0.08);
+}
+.shortcut-item {
+  padding: 8px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #fff;
+}
+.shortcut-item:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+/* 日历面板：左侧双月 */
+.calendar-panel {
+  flex: 1;
+  background: rgba(17, 17, 27, 0.7);
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+.calendar-body {
+  display: flex;
+  gap: 20px;
+}
+.calendar-month {
+  flex: 1;
+}
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.nav-btn {
+  cursor: pointer;
+  color: rgba(255,255,255,0.7);
+  padding: 2px 6px;
+}
+.nav-btn:hover {
+  color: #fff;
+}
+.month-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+}
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 5px;
+}
+.week-day {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.calendar-day {
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #fff;
+}
+.calendar-day.disabled {
+  color: rgba(255,255,255,0.2);
+  cursor: not-allowed;
+}
+.calendar-day.active {
+  color: rgba(255,255,255,0.9);
+  box-shadow: inset 0 0 0 1px rgba(0, 200, 83, 0.9);
+}
+.calendar-day.selected {
+  color: #fff;
+}
+.calendar-day.start,
+.calendar-day.end {
+  box-shadow: inset 0 0 0 2px rgba(0, 200, 83, 0.95);
+}
+.calendar-day.inRange {
+  background: rgba(0, 200, 83, 0.16);
+}
+.calendar-day:hover:not(.disabled):not(.selected) {
+  background: rgba(255,255,255,0.1);
+}
+</style>

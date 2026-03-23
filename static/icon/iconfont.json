@@ -1,0 +1,590 @@
+{
+  "id": "1766084",
+  "name": "后台管理",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "14187189",
+      "name": "面包屑",
+      "font_class": "mianbaoxie",
+      "unicode": "e67c",
+      "unicode_decimal": 59004
+    },
+    {
+      "icon_id": "14186598",
+      "name": "付费问答 (2)",
+      "font_class": "fufeiwenda2",
+      "unicode": "e667",
+      "unicode_decimal": 58983
+    },
+    {
+      "icon_id": "14186599",
+      "name": "付费问答 (1)",
+      "font_class": "fufeiwenda1",
+      "unicode": "e67b",
+      "unicode_decimal": 59003
+    },
+    {
+      "icon_id": "14185734",
+      "name": "设置",
+      "font_class": "shezhi2",
+      "unicode": "e658",
+      "unicode_decimal": 58968
+    },
+    {
+      "icon_id": "14185559",
+      "name": "添加",
+      "font_class": "tianjia1",
+      "unicode": "e655",
+      "unicode_decimal": 58965
+    },
+    {
+      "icon_id": "14185381",
+      "name": "微信服务号",
+      "font_class": "weixinfuwuhao1",
+      "unicode": "e651",
+      "unicode_decimal": 58961
+    },
+    {
+      "icon_id": "14185304",
+      "name": "推广奖励_",
+      "font_class": "tuiguangjiangli_",
+      "unicode": "e656",
+      "unicode_decimal": 58966
+    },
+    {
+      "icon_id": "14185263",
+      "name": "线下课程1",
+      "font_class": "xianxiakecheng11",
+      "unicode": "e660",
+      "unicode_decimal": 58976
+    },
+    {
+      "icon_id": "14185204",
+      "name": "线下课程",
+      "font_class": "xianxiakecheng3",
+      "unicode": "e65e",
+      "unicode_decimal": 58974
+    },
+    {
+      "icon_id": "14185128",
+      "name": "小程序-1",
+      "font_class": "xiaochengxu-11",
+      "unicode": "e650",
+      "unicode_decimal": 58960
+    },
+    {
+      "icon_id": "14184670",
+      "name": "支付管理-1",
+      "font_class": "zhifuguanli-11",
+      "unicode": "e64e",
+      "unicode_decimal": 58958
+    },
+    {
+      "icon_id": "14184661",
+      "name": "满减活动",
+      "font_class": "manjianhuodong1",
+      "unicode": "e67a",
+      "unicode_decimal": 59002
+    },
+    {
+      "icon_id": "14184650",
+      "name": "零钱设置-1_复制",
+      "font_class": "lingqianshezhi-1_fuzhi",
+      "unicode": "e679",
+      "unicode_decimal": 59001
+    },
+    {
+      "icon_id": "14184622",
+      "name": "课时-1",
+      "font_class": "keshi-11",
+      "unicode": "e678",
+      "unicode_decimal": 59000
+    },
+    {
+      "icon_id": "14184611",
+      "name": "课程-1_",
+      "font_class": "kecheng-1_",
+      "unicode": "e677",
+      "unicode_decimal": 58999
+    },
+    {
+      "icon_id": "14184606",
+      "name": "考试-1",
+      "font_class": "kaoshi-11",
+      "unicode": "e676",
+      "unicode_decimal": 58998
+    },
+    {
+      "icon_id": "14184600",
+      "name": "禁止直播",
+      "font_class": "jinzhizhibo1",
+      "unicode": "e675",
+      "unicode_decimal": 58997
+    },
+    {
+      "icon_id": "14184595",
+      "name": "短信管理-1",
+      "font_class": "duanxinguanli-11",
+      "unicode": "e674",
+      "unicode_decimal": 58996
+    },
+    {
+      "icon_id": "14184594",
+      "name": "订单管理",
+      "font_class": "dingdanguanli1",
+      "unicode": "e673",
+      "unicode_decimal": 58995
+    },
+    {
+      "icon_id": "14184589",
+      "name": "导师_",
+      "font_class": "daoshi_",
+      "unicode": "e672",
+      "unicode_decimal": 58994
+    },
+    {
+      "icon_id": "14184583",
+      "name": "财务管理-1_复制",
+      "font_class": "caiwuguanli-1_fuzhi",
+      "unicode": "e671",
+      "unicode_decimal": 58993
+    },
+    {
+      "icon_id": "14184521",
+      "name": "打卡学堂-1_复制",
+      "font_class": "dakaxuetang-1_fuzhi",
+      "unicode": "e670",
+      "unicode_decimal": 58992
+    },
+    {
+      "icon_id": "14184139",
+      "name": "服务配置-1",
+      "font_class": "fuwupeizhi-11",
+      "unicode": "e66a",
+      "unicode_decimal": 58986
+    },
+    {
+      "icon_id": "14184087",
+      "name": "软文",
+      "font_class": "ruanwen1",
+      "unicode": "e66f",
+      "unicode_decimal": 58991
+    },
+    {
+      "icon_id": "14184037",
+      "name": "基本信息_",
+      "font_class": "jibenxinxi_",
+      "unicode": "e66e",
+      "unicode_decimal": 58990
+    },
+    {
+      "icon_id": "14183954",
+      "name": "团对奖励",
+      "font_class": "tuanduijiangli",
+      "unicode": "e647",
+      "unicode_decimal": 58951
+    },
+    {
+      "icon_id": "14183955",
+      "name": "推广奖励",
+      "font_class": "tuiguangjiangli1",
+      "unicode": "e64f",
+      "unicode_decimal": 58959
+    },
+    {
+      "icon_id": "14183956",
+      "name": "区块链平台奖励",
+      "font_class": "qukuailianpingtaijiangli",
+      "unicode": "e668",
+      "unicode_decimal": 58984
+    },
+    {
+      "icon_id": "14183957",
+      "name": "绩效奖励",
+      "font_class": "jixiaojiangli",
+      "unicode": "e66d",
+      "unicode_decimal": 58989
+    },
+    {
+      "icon_id": "14183757",
+      "name": "分佣设置_复制",
+      "font_class": "fenyongshezhi_fuzhi",
+      "unicode": "e66c",
+      "unicode_decimal": 58988
+    },
+    {
+      "icon_id": "14183655",
+      "name": "PC端网页-1_复制",
+      "font_class": "PCduanwangye-1_fuzhi",
+      "unicode": "e662",
+      "unicode_decimal": 58978
+    },
+    {
+      "icon_id": "14183574",
+      "name": "优惠券-1_复制",
+      "font_class": "youhuiquan-1_fuzhi",
+      "unicode": "e666",
+      "unicode_decimal": 58982
+    },
+    {
+      "icon_id": "14183388",
+      "name": "数据中心-1_复制",
+      "font_class": "shujuzhongxin-1_fuzhi",
+      "unicode": "e64a",
+      "unicode_decimal": 58954
+    },
+    {
+      "icon_id": "14183183",
+      "name": "搜索_复制",
+      "font_class": "sousuo_fuzhi",
+      "unicode": "e66b",
+      "unicode_decimal": 58987
+    },
+    {
+      "icon_id": "14182166",
+      "name": "H-1",
+      "font_class": "H-1",
+      "unicode": "e614",
+      "unicode_decimal": 58900
+    },
+    {
+      "icon_id": "14182168",
+      "name": "APP",
+      "font_class": "APP",
+      "unicode": "e616",
+      "unicode_decimal": 58902
+    },
+    {
+      "icon_id": "14182169",
+      "name": "APP-1",
+      "font_class": "APP-1",
+      "unicode": "e617",
+      "unicode_decimal": 58903
+    },
+    {
+      "icon_id": "14182171",
+      "name": "打卡学堂",
+      "font_class": "dakaxuetang",
+      "unicode": "e619",
+      "unicode_decimal": 58905
+    },
+    {
+      "icon_id": "14182172",
+      "name": "帮助",
+      "font_class": "bangzhu",
+      "unicode": "e61a",
+      "unicode_decimal": 58906
+    },
+    {
+      "icon_id": "14182173",
+      "name": "PC端网页",
+      "font_class": "PCduanwangye",
+      "unicode": "e61b",
+      "unicode_decimal": 58907
+    },
+    {
+      "icon_id": "14182174",
+      "name": "H5",
+      "font_class": "H5",
+      "unicode": "e61c",
+      "unicode_decimal": 58908
+    },
+    {
+      "icon_id": "14182175",
+      "name": "财务管理",
+      "font_class": "caiwuguanli",
+      "unicode": "e61d",
+      "unicode_decimal": 58909
+    },
+    {
+      "icon_id": "14182178",
+      "name": "导师-1",
+      "font_class": "daoshi-1",
+      "unicode": "e620",
+      "unicode_decimal": 58912
+    },
+    {
+      "icon_id": "14182179",
+      "name": "短信管理",
+      "font_class": "duanxinguanli",
+      "unicode": "e621",
+      "unicode_decimal": 58913
+    },
+    {
+      "icon_id": "14182181",
+      "name": "冻结",
+      "font_class": "dongjie",
+      "unicode": "e623",
+      "unicode_decimal": 58915
+    },
+    {
+      "icon_id": "14182183",
+      "name": "编辑",
+      "font_class": "bianji",
+      "unicode": "e625",
+      "unicode_decimal": 58917
+    },
+    {
+      "icon_id": "14182184",
+      "name": "分佣设置-1",
+      "font_class": "fenyongshezhi-1",
+      "unicode": "e626",
+      "unicode_decimal": 58918
+    },
+    {
+      "icon_id": "14182185",
+      "name": "分 享",
+      "font_class": "fenxiang",
+      "unicode": "e627",
+      "unicode_decimal": 58919
+    },
+    {
+      "icon_id": "14182187",
+      "name": "服务配置",
+      "font_class": "fuwupeizhi",
+      "unicode": "e629",
+      "unicode_decimal": 58921
+    },
+    {
+      "icon_id": "14182189",
+      "name": "基本设置",
+      "font_class": "jibenshezhi",
+      "unicode": "e62b",
+      "unicode_decimal": 58923
+    },
+    {
+      "icon_id": "14182191",
+      "name": "订单管理-1",
+      "font_class": "dingdanguanli-1",
+      "unicode": "e62d",
+      "unicode_decimal": 58925
+    },
+    {
+      "icon_id": "14182192",
+      "name": "互动",
+      "font_class": "hudong",
+      "unicode": "e62e",
+      "unicode_decimal": 58926
+    },
+    {
+      "icon_id": "14182193",
+      "name": "考试",
+      "font_class": "kaoshi",
+      "unicode": "e62f",
+      "unicode_decimal": 58927
+    },
+    {
+      "icon_id": "14182195",
+      "name": "课程",
+      "font_class": "kecheng",
+      "unicode": "e631",
+      "unicode_decimal": 58929
+    },
+    {
+      "icon_id": "14182198",
+      "name": "绩效奖励-1",
+      "font_class": "jixiaojiangli-1",
+      "unicode": "e634",
+      "unicode_decimal": 58932
+    },
+    {
+      "icon_id": "14182201",
+      "name": "零钱设置",
+      "font_class": "lingqianshezhi",
+      "unicode": "e637",
+      "unicode_decimal": 58935
+    },
+    {
+      "icon_id": "14182202",
+      "name": "课时",
+      "font_class": "keshi",
+      "unicode": "e638",
+      "unicode_decimal": 58936
+    },
+    {
+      "icon_id": "14182204",
+      "name": "区块链积分",
+      "font_class": "qukuailianjifen",
+      "unicode": "e63a",
+      "unicode_decimal": 58938
+    },
+    {
+      "icon_id": "14182205",
+      "name": "区块链积分-1",
+      "font_class": "qukuailianjifen-1",
+      "unicode": "e63b",
+      "unicode_decimal": 58939
+    },
+    {
+      "icon_id": "14182207",
+      "name": "权限管理-1",
+      "font_class": "quanxianguanli-1",
+      "unicode": "e63d",
+      "unicode_decimal": 58941
+    },
+    {
+      "icon_id": "14182209",
+      "name": "区块链平台奖励-1",
+      "font_class": "qukuailianpingtaijiangli-1",
+      "unicode": "e63f",
+      "unicode_decimal": 58943
+    },
+    {
+      "icon_id": "14182210",
+      "name": "权限管理",
+      "font_class": "quanxianguanli",
+      "unicode": "e640",
+      "unicode_decimal": 58944
+    },
+    {
+      "icon_id": "14182211",
+      "name": "软文1-2",
+      "font_class": "ruanwen1-2",
+      "unicode": "e641",
+      "unicode_decimal": 58945
+    },
+    {
+      "icon_id": "14182212",
+      "name": "满减活动-1",
+      "font_class": "manjianhuodong-1",
+      "unicode": "e642",
+      "unicode_decimal": 58946
+    },
+    {
+      "icon_id": "14182213",
+      "name": "设 置",
+      "font_class": "shezhi",
+      "unicode": "e643",
+      "unicode_decimal": 58947
+    },
+    {
+      "icon_id": "14182220",
+      "name": "软文-1",
+      "font_class": "ruanwen-1",
+      "unicode": "e649",
+      "unicode_decimal": 58953
+    },
+    {
+      "icon_id": "14182223",
+      "name": "数据中心",
+      "font_class": "shujuzhongxin",
+      "unicode": "e64c",
+      "unicode_decimal": 58956
+    },
+    {
+      "icon_id": "14182224",
+      "name": "软文",
+      "font_class": "ruanwen",
+      "unicode": "e64d",
+      "unicode_decimal": 58957
+    },
+    {
+      "icon_id": "14182229",
+      "name": "团对奖励-1",
+      "font_class": "tuanduijiangli-1",
+      "unicode": "e652",
+      "unicode_decimal": 58962
+    },
+    {
+      "icon_id": "14182230",
+      "name": "微信服务号-1",
+      "font_class": "weixinfuwuhao-1",
+      "unicode": "e653",
+      "unicode_decimal": 58963
+    },
+    {
+      "icon_id": "14182231",
+      "name": "下拉-1",
+      "font_class": "xiala-1",
+      "unicode": "e654",
+      "unicode_decimal": 58964
+    },
+    {
+      "icon_id": "14182234",
+      "name": "线下课程",
+      "font_class": "xianxiakecheng",
+      "unicode": "e657",
+      "unicode_decimal": 58967
+    },
+    {
+      "icon_id": "14182236",
+      "name": "详情",
+      "font_class": "xiangqing",
+      "unicode": "e659",
+      "unicode_decimal": 58969
+    },
+    {
+      "icon_id": "14182237",
+      "name": "线下课程2",
+      "font_class": "xianxiakecheng2",
+      "unicode": "e65a",
+      "unicode_decimal": 58970
+    },
+    {
+      "icon_id": "14182238",
+      "name": "用户-1",
+      "font_class": "yonghu-1",
+      "unicode": "e65b",
+      "unicode_decimal": 58971
+    },
+    {
+      "icon_id": "14182239",
+      "name": "小程序",
+      "font_class": "xiaochengxu",
+      "unicode": "e65c",
+      "unicode_decimal": 58972
+    },
+    {
+      "icon_id": "14182240",
+      "name": "支付管理",
+      "font_class": "zhifuguanli",
+      "unicode": "e65d",
+      "unicode_decimal": 58973
+    },
+    {
+      "icon_id": "14182242",
+      "name": "用户",
+      "font_class": "yonghu",
+      "unicode": "e65f",
+      "unicode_decimal": 58975
+    },
+    {
+      "icon_id": "14182244",
+      "name": "优惠券",
+      "font_class": "youhuiquan",
+      "unicode": "e661",
+      "unicode_decimal": 58977
+    },
+    {
+      "icon_id": "14182246",
+      "name": "直播间管理-1",
+      "font_class": "zhibojianguanli-1",
+      "unicode": "e663",
+      "unicode_decimal": 58979
+    },
+    {
+      "icon_id": "14182247",
+      "name": "重置密码",
+      "font_class": "zhongzhimima",
+      "unicode": "e664",
+      "unicode_decimal": 58980
+    },
+    {
+      "icon_id": "14182248",
+      "name": "直播间管理",
+      "font_class": "zhibojianguanli",
+      "unicode": "e665",
+      "unicode_decimal": 58981
+    },
+    {
+      "icon_id": "14182252",
+      "name": "下拉",
+      "font_class": "xiala",
+      "unicode": "e669",
+      "unicode_decimal": 58985
+    }
+  ]
+}

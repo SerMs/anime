@@ -1,0 +1,318 @@
+<!-- 用户管理页面 -->
+<template>
+  <div class="user-management-container">
+    <!-- 头部 -->
+    <div class="header">
+      <div class="header-icon">
+        <img src="@/assets/user.png" />
+      </div>
+      <div class="header-text">
+        <h2>用户管理</h2>
+        <p>管理平台用户和权限分配</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- 筛选区 -->
+      <div class="filter-bar">
+        <div class="filter-item">
+          <span class="lable">加入日期：</span>
+          <el-date-picker
+            size="small"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            style="width:260px;"
+          >
+          </el-date-picker>
+        </div>
+        <div class="filter-item">
+          <span class="label">用户ID：</span>
+          <el-input size="small" placeholder="请输入用户ID"></el-input>
+        </div>
+        <button class="btn-main">查询</button>
+        <button
+          class="btn-main"
+          style="margin-left: auto;"
+          @click="showDialog = true"
+        >
+          <span>+</span>添加用户
+        </button>
+      </div>
+
+      <!-- 用户表格 -->
+      <div class="table-container">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>用户名</th>
+              <th>用户定位</th>
+              <th>当前项目</th>
+              <th>加入时间</th>
+              <th>最后活跃</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(user, index) in userList" :key="index">
+              <td>{{ user.username }}</td>
+              <td>{{ user.role }}</td>
+              <td>{{ user.project }}</td>
+              <td>{{ user.joinTime }}</td>
+              <td>{{ user.lastActive }}</td>
+              <td><button class="edit-btn">编辑</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 分页 -->
+      <div class="pagination">
+        <span class="page-info"
+          >共 {{ userList.length }} 条记录，显示第 1-1 条</span
+        >
+        <div class="page-controls">
+          <button class="page-btn prev-btn" disabled>&lt;</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn next-btn">&gt;</button>
+          <select class="page-size-select">
+            <option>10 / page</option>
+            <option>15 / page</option>
+            <option>20 / page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <AddUserDialog v-model="showDialog" @confirm="onConfirm" />
+  </div>
+</template>
+
+<script>
+import AddUserDialog from "./component/addUserDialog.vue";
+
+export default {
+  name: "UserManagement",
+  components: {
+    AddUserDialog
+  },
+  data() {
+    return {
+      userList: [],
+      showDialog: false
+    };
+  },
+  created() {
+    const arr = [];
+    for (let i = 0; i < 5; i++) {
+      const obj = {
+        username: Math.floor(Math.random() * 10000000000),
+        role: "导演",
+        project: `项目名称项目名称${i + 1}`,
+        joinTime: "2026-05-12",
+        lastActive: "2分钟前"
+      };
+      arr.push(obj);
+    }
+    this.userList = arr;
+  },
+  methods: {
+    onConfirm(formData) {
+      console.log("formData", formData);
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+// 头部
+.header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #1e222d 0%, #2d313f 100%);
+  padding: 16px 24px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+  .header-icon {
+    position: relative;
+    margin-right: 16px;
+  }
+
+  .header-text {
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+    }
+
+    p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #999999;
+    }
+  }
+}
+
+.container {
+  border-radius: 10px;
+  background: #1e222d;
+
+  // 筛选栏
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 24px;
+    flex-wrap: wrap;
+
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .label {
+        flex-shrink: 0;
+        font-size: 14px;
+        color: white;
+      }
+
+      .date-separator {
+        color: #9ca3af;
+      }
+    }
+  }
+
+  // 表格
+  .table-container {
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+
+      thead {
+        background: #2d313f;
+
+        th {
+          padding: 16px;
+          text-align: left;
+          font-size: 14px;
+          font-weight: bold;
+          color: white;
+          border-bottom: 1px solid #374151;
+        }
+      }
+
+      tbody {
+        tr {
+          border-bottom: 1px solid #2d313f;
+          transition: background 0.2s;
+
+          &:hover {
+            background: #2d313f;
+          }
+
+          td {
+            padding: 16px;
+            font-size: 14px;
+            color: #e5e7eb;
+          }
+
+          .edit-btn {
+            background: transparent;
+            border: 1px solid #3b82f6;
+            color: #3b82f6;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+
+            &:hover {
+              background: #3b82f6;
+              color: #fff;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// 分页
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 16px 24px;
+
+  .page-info {
+    font-size: 14px;
+    color: white;
+  }
+
+  .page-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+
+    .page-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid #374151;
+      background: #2d313f;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.3s;
+
+      &.active {
+        background: #8b5cf6;
+        border-color: #8b5cf6;
+        color: white;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      &:hover:not(:disabled) {
+        background: #374151;
+      }
+    }
+
+    .page-size-select {
+      background: #2d313f;
+      border: 1px solid #374151;
+      color: white;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 14px;
+    }
+  }
+}
+</style>
+<style scoped>
+.filter-bar >>> .el-input__inner {
+  background-color: #242628;
+  border: 1px solid #333333;
+  border-radius: 6px;
+}
+.filter-bar >>> .el-date-editor .el-range-input {
+  background: transparent;
+}
+.filter-bar >>> .el-range-separator {
+  color: #c0c4cc;
+}
+</style>

@@ -1,0 +1,477 @@
+<!-- 视频生成页 -->
+<template>
+  <div class="image-generate-page-outer">
+    <div class="image-generate-page">
+      <div class="search-container">
+        <Search />
+      </div>
+
+      <!-- 生成结果区 -->
+      <div class="result-section">
+        <p class="current-date">2026年02月12日</p>
+        <!-- 提示词卡片 -->
+        <div class="prompt-card">
+          <div class="prompt-img">
+            <img src="@/assets/bg.png" />
+            <img src="@/assets/bg.png" />
+          </div>
+          <div>
+            <p class="prompt-text">
+              深夜的林间雪地，蓝衣男子压低身姿手握长枪，对面的灰衣剑客正凌空跃起挥剑向下劈砍。晃动蓝衣男子腰部发力，手中长枪猛地向前横扫，枪尖带起大片冰屑与积雪，灰衣剑客在半空中避让不及，被强大的劲力直接击飞，身体划过一道弧线重重地摔在后方的雪坡上。蓝衣男子顺势站
+            </p>
+            <div class="prompt-meta">
+              <span>模型:Gemini 3 Pro(with Nano Banana)</span>
+              <span>|</span>
+              <span>16:9</span>
+              <span>|</span>
+              <span>1K</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 视频预览区 -->
+        <div class="preview-grid">
+          <div class="preview-item">
+            <video id="video_player" controls preload="auto">
+              <source src="@/assets/video1.mp4" type="video/mp4" />
+            </video>
+            <div class="preview-actions">
+              <el-tooltip effect="dark" content="下载">
+                <span class="el-icon-download"></span>
+              </el-tooltip>
+              <el-tooltip effect="dark" content="收藏">
+                <span class="el-icon-star-on" style="color:#00C4F9"></span>
+              </el-tooltip>
+            </div>
+          </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+          <button class="btn">
+            <i class="el-icon-edit-outline"></i>&nbsp;重新编辑
+          </button>
+          <button class="btn">
+            <i class="el-icon-refresh"></i>&nbsp;再次生成
+          </button>
+          <button class="btn">
+            <i class="el-icon-delete"></i>&nbsp;删除该批次结果
+          </button>
+          <button class="btn more-btn">•••</button>
+        </div>
+      </div>
+
+      <!-- 生成配置区 -->
+      <div class="config-section">
+        <div class="config-row">
+          <select class="config-select model-select">
+            <option>模型:Gemini 3 Pro(with Nano Banana)</option>
+          </select>
+          <select class="config-select ratio-select">
+            <option>宽高比: 1: 1</option>
+            <option selected>宽高比: 16:9</option>
+          </select>
+          <select class="config-select res-select">
+            <option selected>分辨率: 标准（1K）</option>
+            <option>分辨率: 高清（2K）</option>
+          </select>
+          <select class="config-select count-select">
+            <option selected>生成数量: 1张</option>
+            <option>生成数量: 4张</option>
+          </select>
+          <span class="cost-info">预计消耗: 16积分（16积分×1张）</span>
+        </div>
+
+        <div class="prompt-editor">
+          <div class="editor-sidebar">
+            <div class="sidebar-btn">
+              <span>+</span>
+              <span>首帧</span>
+            </div>
+            <div class="sidebar-btn-center">
+              <i class="el-icon-back"></i>
+              <i class="el-icon-right"></i>
+            </div>
+            <div class="sidebar-btn">
+              <span>+</span>
+              <span>首帧</span>
+            </div>
+          </div>
+          <textarea
+            class="prompt-input"
+            placeholder="描述你想要生成的图片，例如：一只可爱的猫咪在花园里玩耍，水彩画风格."
+            v-model="inputValue"
+          ></textarea>
+          <div
+            class="submit-btn"
+            :class="{ 'submit-btn-disabled': !hasValidContent }"
+            @click="handleSend"
+          >
+            <i class="el-icon-top"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import Search from "@/components/Search.vue";
+export default {
+  name: "ImageGenerate",
+  components: {
+    Search
+  },
+  data() {
+    return {
+      inputValue: ""
+    };
+  },
+  computed: {
+    hasValidContent() {
+      return this.inputValue.trim().length > 0;
+    }
+  },
+  methods: {
+    handleSend() {
+      const content = this.inputValue.trim();
+      if (!content) return;
+    }
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+// 全局变量
+$bg-main: #0a0a12; // 页面主背景
+$card-bg: #121420; // 卡片背景
+$text-white: #ffffff; // 纯白文字
+$text-light: #a8accc; // 浅灰文字
+$text-gray: #888c9e; // 深灰文字
+$border-color: rgba(255, 255, 255, 0.1); // 边框色
+$primary-color: #00c4f9; // 主题蓝
+$btn-bg: rgba(255, 255, 255, 0.05); // 按钮背景
+
+.image-generate-page-outer {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.image-generate-page {
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-container {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 20px;
+}
+
+// 结果区
+.result-section {
+  flex: auto;
+  overflow: auto;
+  margin: 12px 0 36px;
+  // 隐藏滚动条但保留滚动功能
+  &::-webkit-scrollbar {
+    width: 0; // 宽度设为0，直接隐藏
+  }
+  // Firefox 兼容
+  scrollbar-width: none;
+
+  .current-date {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: white;
+    text-align: right;
+    letter-spacing: 0.5px;
+  }
+}
+
+// 提示词卡片
+.prompt-card {
+  border-radius: 20px;
+  background: #212930;
+  padding: 20px;
+  position: relative;
+
+  .prompt-img {
+    img {
+      width: 50px;
+      height: 70px;
+      border: 1px solid #ffffff;
+      border-radius: 8px;
+      position: absolute;
+      &:nth-child(1) {
+        left: 20px;
+        transform: rotate(-10deg);
+      }
+      &:nth-child(2) {
+        left: 50px;
+        transform: rotate(10deg);
+      }
+    }
+  }
+  > div {
+    display: flex;
+    flex-direction: column;
+    margin-left: 100px;
+    .prompt-text {
+      font-size: 14px;
+      color: white;
+      line-height: 1.6;
+      margin: 0 0 12px;
+      text-align: justify;
+      letter-spacing: 0.3px;
+    }
+
+    .prompt-meta {
+      font-size: 12px;
+      color: #999999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      span {
+        &:nth-child(1) {
+          color: $text-light; // 模型名称颜色稍亮
+        }
+      }
+    }
+  }
+}
+
+// 视频预览区
+.preview-grid {
+  margin: 20px 0 8px;
+  align-items: start;
+
+  .preview-item {
+    width: 480px;
+    height: 270px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+    position: relative;
+    border: 1px solid transparent;
+
+    video {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
+
+      span {
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+        border-radius: 5px;
+        background: rgba(#0b0c0d, 0.4);
+        color: white;
+        font-size: 16px;
+        &:hover {
+          cursor: pointer;
+          opacity: 0.8;
+        }
+      }
+    }
+  }
+}
+
+// 操作按钮
+.action-buttons {
+  display: flex;
+  gap: 6px;
+
+  .btn {
+    padding: 8px 10px;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 12px;
+    border-radius: 5px;
+    background: #212930;
+    color: white;
+
+    &:hover {
+      background: rgba($primary-color, 0.1);
+      color: $primary-color;
+      border-color: $primary-color;
+    }
+
+    // 更多按钮（圆形）
+    &.more-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+  }
+}
+
+// 配置区
+.config-section {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+// 配置行
+.config-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  .config-select {
+    padding: 8px;
+    color: white;
+    font-size: 12px;
+    outline: none;
+    border: 1px solid #595959;
+    border-radius: 10px;
+    background: #242424;
+    box-sizing: border-box;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      border-color: $primary-color;
+    }
+
+    option {
+      background: $card-bg;
+      color: $text-light;
+    }
+  }
+
+  .cost-info {
+    margin-left: auto;
+    font-size: 12px;
+    color: #999999;
+  }
+}
+
+// 提示词编辑器
+.prompt-editor {
+  display: flex;
+  background: #242628;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #303136;
+  height: 120px;
+  box-sizing: border-box;
+  position: relative;
+
+  .editor-sidebar {
+    flex-shrink: 0;
+    display: flex;
+    gap: 10px;
+    padding: 20px;
+
+    .sidebar-btn-center {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding-top: 18px;
+      i {
+        color: #999999;
+        font-weight: bold;
+        &:last-of-type {
+          margin: -4px 0 0 4px;
+        }
+      }
+    }
+
+    .sidebar-btn {
+      width: 60px;
+      height: 75px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #343740;
+      border-radius: 6px;
+
+      &:first-of-type {
+        transform: rotate(-10deg);
+      }
+      &:last-of-type {
+        transform: rotate(10deg);
+      }
+
+      span {
+        &:first-of-type {
+          color: #999999;
+          font-size: 24px;
+          font-weight: bold;
+        }
+        &:last-of-type {
+          color: #999999;
+          font-size: 14px;
+          margin-top: 6px;
+        }
+      }
+    }
+  }
+
+  .prompt-input {
+    flex: 1;
+    padding: 16px 20px;
+    background: transparent;
+    border: none;
+    color: white;
+    resize: none;
+    font-size: 14px;
+    line-height: 1.6;
+    outline: none;
+    letter-spacing: 0.3px;
+
+    &::placeholder {
+      color: $text-gray;
+    }
+  }
+
+  .submit-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    border-radius: 50%;
+    background: #0066ff;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+
+    &:hover {
+      cursor: pointer;
+      opacity: 0.9;
+    }
+  }
+
+  .submit-btn-disabled {
+    opacity: 0.3;
+
+    &:hover {
+      cursor: not-allowed;
+      opacity: 0.3;
+    }
+  }
+}
+</style>

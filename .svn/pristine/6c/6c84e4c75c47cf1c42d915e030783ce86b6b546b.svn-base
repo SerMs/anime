@@ -1,0 +1,436 @@
+<template>
+  <el-dialog :title="title" :visible.sync="visible" :width="width" :before-close="handleBeforeClose"
+    :close-on-click-modal="closeOnClickModal" class="common-dialog">
+    <div class="dialog-body" :style="bodyStyle">
+      <slot>
+        <el-form :model="localForm" label-width="100px" class="config-form" label-position="top">
+          <el-form-item v-for="field in (config.fields || [])" :key="field.key" :label="field.label"
+            :required="field.required" class="config-form-item">
+            <el-input v-if="field.type === 'input'" v-model="localForm[field.key]" :placeholder="field.placeholder" />
+
+            <div v-else-if="field.type === 'radio' || field.type === 'checkbox-group'" class="button-group">
+              <el-button v-for="opt in field.options || []" :key="opt.value"
+                :class="['option-btn', localForm[field.key] === opt.value && 'option-btn--active']"
+                @click="handleOptionClick(field, opt)">
+                {{ opt.label }}
+              </el-button>
+            </div>
+
+            <div v-else-if="field.type === 'combo'" class="combo-field-wrap">
+              <div v-for="subField in field.subFields || []" :key="subField.key" class="combo-sub-item"
+                :style="{ width: subField.width || '50%' }">
+                <label class="combo-sub-label" v-if="subField.label">
+                  {{ subField.label }}
+                  <span class="required-mark" v-if="subField.required">*</span>
+                </label>
+
+
+                <div v-if="subField.type === 'radio'" class="button-group">
+                  <el-button v-for="opt in subField.options || []" :key="opt.value"
+                    :class="['option-btn', localForm[subField.key] === opt.value && 'option-btn--active']"
+                    @click="handleOptionClick(subField, opt)">
+                    {{ opt.label }}
+                  </el-button>
+                </div>
+
+                <el-select v-else-if="subField.type === 'select'" v-model="localForm[subField.key]"
+                  :placeholder="subField.placeholder" class="select-field">
+                  <el-option v-for="opt in subField.options || []" :key="opt.value" :label="opt.label"
+                    :value="opt.value" />
+                </el-select>
+              </div>
+            </div>
+
+
+            <!-- 自定义上传区域（项目封面） -->
+            <div
+              v-else-if="field.type === 'custom-upload'"
+              class="custom-upload"
+              :style="localForm[field.key] ? { backgroundImage: 'url(' + localForm[field.key] + ')' } : {}"
+            >
+              <div v-if="localForm[field.key]" class="cover-mask"></div>
+
+              <input
+                class="cover-file-input"
+                type="file"
+                accept=".jpg,.png,.bmp,.jpeg,.gif,.webp"
+                :data-key="field.key"
+                @change="(e) => handleCoverLocalUpload(field, e)"
+              />
+
+              <div class="custom-upload__actions">
+                <el-button
+                  class="upload-btn gradient-btn"
+                  @click="(e) => handleTriggerCoverInput(field.key, e)"
+                >
+                  本地上传
+                </el-button>
+
+                <span class="upload-separator">或者</span>
+                <el-button class="upload-btn gradient-btn">资产库选择</el-button>
+              </div>
+            </div>
+            <!-- 上传文件区域 -->
+            <div v-else-if="field.type === 'upload'" class="file-upload">
+              <div class="file-upload-row">
+                <div
+                  class="file-upload-box"
+                  :class="localForm[field.key] && localForm[field.key].name ? 'file-upload-box--filled' : 'file-upload-box--empty'"
+                >
+                  <el-upload
+                    v-if="!(localForm[field.key] && localForm[field.key].name)"
+                    class="upload-ctrl"
+                    action="#"
+                    :auto-upload="false"
+                    :show-file-list="false"
+                    :before-upload="() => false"
+                    :on-change="(file) => handleUploadFileChange(field, file)"
+                    :accept="field.accept || '.txt,.pdf,.docx'"
+                  >
+                    <el-button class="up">
+                      <i class="el-icon-upload2"></i>{{ field.buttonText || '上传文件' }}
+                    </el-button>
+                  </el-upload>
+
+                  <div v-else class="file-name">
+                    {{ localForm[field.key].name }}
+                  </div>
+                </div>
+
+                <i
+                  v-if="localForm[field.key] && localForm[field.key].name"
+                  class="el-icon-delete file-delete"
+                  @click="handleRemoveFile(field)"
+                ></i>
+              </div>
+              <div class="upload-tip-row">
+                <span class="upload-tip">{{ field.tip }}</span>
+                <el-link type="primary" class="upload-link">
+                  {{ field.linkText }}
+                </el-link>
+              </div>
+            </div>
+          </el-form-item>
+        </el-form>
+      </slot>
+    </div>
+
+    <div slot="footer" class="dialog-footer">
+      <slot name="footer" :handleCancel="handleCancel" :handleConfirm="handleConfirm">
+        <el-button v-for="btn in (config.buttons || [])" :key="btn.text" :type="btn.type"
+          @click="handleButtonClick(btn)">
+          {{ btn.text }}
+        </el-button>
+      </slot>
+    </div>
+  </el-dialog>
+</template>
+
+<script>
+import { uploadFile } from '@/api/upload'
+export default {
+  name: 'CommonDialog',
+  props: {
+    visible: {
+      type: Boolean,
+      required: true,
+      default: false
+    },
+    title: {
+      type: String,
+      default: '提示'
+    },
+    width: {
+      type: String,
+    },
+    bodyMaxHeight: {
+      type: String,
+      default: ''
+    },
+    closeOnClickModal: {
+      type: Boolean,
+      default: false
+    },
+    config: {
+      type: Object,
+      required: false,
+      default: () => ({})
+    },
+    form: {
+      type: Object,
+      required: false,
+      default: () => ({})
+    }
+  },
+  data() {
+    return {
+      localForm: { ...this.form }
+    };
+  },
+  watch: {
+    form: {
+      handler(newVal) {
+        this.localForm = { ...newVal };
+      },
+      deep: true
+    }
+  },
+  computed: {
+    bodyStyle() {
+      return this.bodyMaxHeight
+        ? { maxHeight: this.bodyMaxHeight, overflow: 'auto' }
+        : {};
+    }
+  },
+  methods: {
+    // 统一处理按钮组选中逻辑（单选）
+    handleOptionClick(field, opt) {
+      this.$set(this.localForm, field.key, opt.value);
+    },
+    async uploadViaUploadFileApi(rawFile) {
+      const formData = new FormData()
+      formData.append('file', rawFile)
+      const res = await uploadFile(formData)
+      const fullurl = res && res.code ? (res.code.fullurl || '') : ''
+      const url = res && res.code ? (res.code.url || '') : ''
+      return { fullurl, url }
+    },
+    async handleUploadFileChange(field, file) {
+      const rawFile = file && file.raw ? file.raw : null
+      if (!rawFile) return
+      try {
+        const uploaded = await this.uploadViaUploadFileApi(rawFile)
+        const fileUrl = uploaded.fullurl || uploaded.url
+        if (!fileUrl) {
+          if (this.$message && this.$message.error) this.$message.error('上传失败：未返回文件地址')
+          return
+        }
+        this.$set(this.localForm, field.key, {
+          name: rawFile.name,
+          fullurl: uploaded.fullurl,
+          url: uploaded.url
+        })
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error('文件上传失败:', e)
+        if (this.$message && this.$message.error) this.$message.error('文件上传失败，请稍后重试')
+      }
+    },
+    handleRemoveFile(field) {
+      this.$set(this.localForm, field.key, null)
+    },
+    async handleCoverLocalUpload(field, fileEvent) {
+      const target = fileEvent && fileEvent.target ? fileEvent.target : null
+      const files = target && target.files ? target.files : null
+      const file = files && files.length ? files[0] : null
+      // 允许重复选择同一个文件时也触发 change
+      if (target) target.value = ''
+      if (!file) return
+
+      try {
+        const uploaded = await this.uploadViaUploadFileApi(file)
+        const fullurl = uploaded.fullurl || uploaded.url
+
+        if (!fullurl) {
+          if (this.$message && this.$message.error) this.$message.error('上传失败：未返回图片地址')
+          return
+        }
+
+        this.$set(this.localForm, field.key, fullurl)
+      } catch (e) {
+        console.error('封面上传失败:', e)
+        if (this.$message && this.$message.error) this.$message.error('封面上传失败，请稍后重试')
+      }
+    },
+    handleTriggerCoverInput(fieldKey, e) {
+      const currentTarget = e && e.currentTarget ? e.currentTarget : null
+      const wrap = currentTarget && currentTarget.closest ? currentTarget.closest('.custom-upload') : null
+      if (!wrap || !wrap.querySelector) return
+      const input = wrap.querySelector(".cover-file-input[data-key='" + fieldKey + "']")
+      if (input && input.click) input.click()
+    },
+    handleBeforeClose() {
+      this.handleCancel();
+    },
+    handleCancel() {
+      this.$emit('update:visible', false);
+      this.$emit('cancel');
+    },
+    handleConfirm() {
+      this.$emit('update:form', { ...this.localForm });
+      this.$emit('confirm', { ...this.localForm });
+    },
+    handleButtonClick(btn) {
+      if (btn.action === 'cancel') {
+        this.handleCancel();
+      } else if (btn.action === 'confirm') {
+        this.handleConfirm();
+      } else {
+        this.$emit(btn.action || 'custom', { ...this.localForm });
+      }
+    }
+  }
+};
+</script>
+
+<style scoped lang="scss">
+@import "@/styles/element-variables.scss";
+.dialog-body {
+  padding: 4px 0 12px;
+}
+
+.config-form-item+.config-form-item {
+  margin-top: 18px;
+}
+.upload-btn {
+    width: 120px;
+    height: 36px;
+    line-height: 36px;
+    padding: 0;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    &.gradient-btn {
+      @extend .el-button--primary;
+
+      &:hover,
+        &:focus {
+          @extend .el-button--primary;
+        }
+    }
+  }
+
+
+ .combo-field-wrap{
+  display: flex;
+    align-items: flex-end;
+    gap: 24px;
+ }
+.button-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+  .el-button.option-btn {
+    width: 240px;
+    height: 30px;
+    line-height: 30px;
+    padding: 0;
+    text-align: center;
+    border-radius: 5px;
+    &.option-btn--active {
+      @extend .el-button--primary;
+      &:hover,
+      &:focus {
+        @extend .el-button--primary;
+      }
+    }
+  }
+
+.custom-upload {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80px;
+  background-color: #242424;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover; // 作为背景铺满整个盒子
+  text-align: center;
+  border-radius: 15px;
+  gap: 10px;
+  .upload-btn {
+    width: 100px;
+    height: 30px;
+    line-height: 30px;
+    padding: 0;
+  }
+}
+
+.cover-file-input {
+  display: none;
+}
+
+.custom-upload__actions {
+  position: relative;
+  z-index: 3; // 盖在蒙版上
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cover-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28); // 顶层半透明蒙版
+  z-index: 2;
+  pointer-events: none;
+}
+.up{
+  width: 500px;
+  height: 60px;
+}
+
+.file-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-upload-box {
+  background-color: #242424;
+  border-radius: 15px;
+  display: flex;
+  align-items: center; // 垂直居中
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* 未上传：保持原本按钮盒子的固定宽高 */
+.file-upload-box--empty {
+  width: 500px;
+  height: 60px;
+}
+
+/* 已上传：盒子宽高随文件名内容自适应 */
+.file-upload-box--filled {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  justify-content: flex-start; // 文件名靠左
+}
+
+.file-name {
+  font-size: 14px;
+  color: #e6e6e6;
+  line-height: 20px;
+  text-align: left;
+  word-break: break-all;
+  white-space: normal; // 允许换行，盒子高度随内容变化
+}
+
+.file-delete {
+  color: #999;
+  cursor: pointer;
+  font-size: 18px;
+  flex: 0 0 auto;
+}
+
+.file-delete:hover {
+  color: #ff4d4f;
+}
+.upload-link {
+  padding: 0;
+}
+
+.dialog-footer {
+  text-align: right;
+  padding: 10px 24px 8px;
+  border-top: 1px solid $--border-color-base;
+}
+
+</style>

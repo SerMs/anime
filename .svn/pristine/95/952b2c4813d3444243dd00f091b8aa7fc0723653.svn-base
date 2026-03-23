@@ -1,0 +1,6 @@
+// 统一导出所有接口
+
+export * from './dict.js'
+export * from './project'
+export * from './user'
+

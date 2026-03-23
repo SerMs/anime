@@ -1,0 +1,451 @@
+<template>
+  <div class="project-management">
+    <h1>项目管理</h1>
+    <div class="top">
+      <el-input v-model="searchKeyword" placeholder="搜索用户" clearable prefix-icon="el-icon-search" />
+      <div class="operation-wrapper">
+        <span class="operation-text">
+          批量操作
+        </span>
+        <span class="operation-text">
+          时间倒序
+          <i class="el-icon-sort" />
+        </span>
+        <el-dropdown trigger="click">
+          <span class="operation-text">
+            时间
+            <i class="el-icon-arrow-down" />
+          </span>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item command="today">今天</el-dropdown-item>
+            <el-dropdown-item command="yesterday">昨天</el-dropdown-item>
+            <el-dropdown-item command="week">近7天</el-dropdown-item>
+            <el-dropdown-item command="month">近30天</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+
+      </div>
+
+    </div>
+
+    <!-- 项目卡片列表 -->
+    <div class="project-list">
+      <!-- 新建项目卡片 -->
+      <el-card class="project-card new-project-card" shadow="never">
+        <div class="new-project-content" @click="handleCreateProject">
+          <i class="el-icon-plus"></i>
+          <span>新建项目</span>
+        </div>
+      </el-card>
+
+      <!-- 项目卡片循环渲染 -->
+      <el-card v-for="project in projectList" :key="project.id" class="project-card" shadow="never"
+        :body-style="{ padding: '0px' }">
+        <div class="card-inner" @mouseenter="handleCardHover(project.id, true)"
+          @mouseleave="handleCardHover(project.id, false)">
+          <div class="project-cover">
+            <img :src="project.cover" :alt="project.name" style="height: 178px;" />
+            <!-- AI标签和删除按钮：仅AI项目且hover时显示 -->
+            <span v-if="project.isAI && hoveredCardId === project.id" class="tag">AI生成</span>
+            <i v-if="project.isAI && hoveredCardId === project.id" class="el-icon-delete delete-btn"
+              @click.stop="handleDeleteProject(project.id)"></i>
+          </div>
+
+          <!-- 基础信息：默认显示，hover时隐藏 -->
+          <div class="project-info" v-show="hoveredCardId !== project.id">
+            <div class="project-name">{{ project.name }}</div>
+            <div class="project-time">{{ project.createTime }}</div>
+          </div>
+
+          <!-- 操作按钮：hover时显示，默认隐藏 -->
+          <div class="project-actions" v-show="hoveredCardId === project.id">
+            <el-button v-if="project.isAI" type="primary" class="action-btn edit-btn"
+              @click="handleEditProject(project.id)" icon="el-icon-edit">
+              编辑
+            </el-button>
+          </div>
+        </div>
+      </el-card>
+    </div>
+
+    <div class="list-footer">
+      <span>—— 到了 ——</span>
+    </div>
+    <ConfigurableModal :visible.sync="dialogVisible" :title="projectModalConfig.title" :width="projectModalConfig.width"
+      :config="projectModalConfig" :form.sync="projectForm" />
+  </div>
+</template>
+
+<script>
+import ConfigurableModal from '@/components/common/ConfigurableModal.vue'
+export default {
+  name: 'ProjectManagement',
+  components: {
+    ConfigurableModal
+  },
+  data() {
+    return {
+      searchKeyword: '',
+      projectList: [
+        {
+          id: 1,
+          name: '射雕英雄传',
+          cover: 'https://qcloud.dpfile.com/pc/26UR-dKtbznd21gj16xjx41aRluMDwL3gvelXeQJP_HpqTg87z100tVJ1qsK6cPl.jpg',
+          createTime: '2026年02月05日 17:20 创建',
+          isAI: true
+        },
+        {
+          id: 2,
+          name: 'AI武侠项目',
+          cover: 'https://qcloud.dpfile.com/pc/26UR-dKtbznd21gj16xjx41aRluMDwL3gvelXeQJP_HpqTg87z100tVJ1qsK6cPl.jpg',
+          createTime: '2026年03月01日 10:30 创建',
+          isAI: true
+        }
+      ],
+      hoveredCardId: null, // 仅记录当前hover的卡片ID
+      dialogVisible: false,
+      projectForm: {
+        projectName: '',
+        projectCover: 'local',
+        projectType: 'agent',
+        originalFile: null,
+        agentAbility: [],
+        aspectRatio: '16:9',
+        visualStyle: ''
+      },
+      // 新建项目弹窗配置
+      projectModalConfig: {
+        title: '新建项目',
+        width: '567px',
+        maxHeight: '70vh', // 内容多时自动滚动
+        fields: [
+          {
+            label: '项目名称',
+            key: 'projectName',
+            type: 'input',
+            required: true,
+            placeholder: '请输入项目名称'
+          },
+          {
+            label: '项目封面',
+            key: 'projectCover',
+            type: 'custom-upload',
+            required: false,
+            defaultValue: 'local',
+            options: [
+              { label: '本地上传', value: 'local' },
+              { label: '资产库选择', value: 'asset' }
+            ]
+          },
+          {
+            label: '项目类型',
+            key: 'projectType',
+            type: 'checkbox-group',
+            required: true,
+            defaultValue: 'agent', // 默认选中Agent模式
+            options: [
+              { label: '自由创作', value: 'free' },
+              { label: 'Agent模式', value: 'agent' }
+            ]
+          },
+          {
+            label: '原始文件',
+            key: 'originalFile',
+            type: 'upload',
+            required: true,
+            //uploadUrl: '/api/upload/file', // 替换为实际接口
+            buttonText: '上传文件',
+            tip: '上传文件限制10万字以内，支持格式：txt,pdf,docx',
+            linkText: '导入模板下载',
+            //linkUrl: '/api/template/download' // 替换为实际模板地址
+          },
+          {
+            label: 'Agent能力',
+            key: 'agentAbility',
+            type: 'checkbox-group', // 多选按钮组
+            required: true,
+            options: [
+              { label: '自动分集/分镜', value: 'split' },
+              { label: '自动生成资产库', value: 'generate' }
+            ]
+          },
+          {
+            label: '',
+            key: 'aspectRatioAndStyle',
+            type: 'combo',
+            required: true,
+            subFields: [
+              {
+                label: '画面比例',
+                key: 'aspectRatio',
+                type: 'radio',
+                required: true,
+                width: '50%',
+                defaultValue: '16:9',
+                options: [
+                  { label: '16:9 横屏', value: '16:9' },
+                  { label: '9:16 竖屏', value: '9:16' }
+                ]
+              },
+
+              {
+                label: '画面风格',
+                key: 'visualStyle',
+                type: 'select',
+                required: true,
+                width: '50%',
+                placeholder: '请选择画面风格',
+                options: [
+                  { label: '动漫/二次元', value: 'anime' },
+                  { label: '写实/影视', value: 'realistic' },
+                  { label: '国风/传统', value: 'chinese_style' },
+                  { label: '幻想/创意', value: 'fantasy' },
+                  { label: '艺术/绘画', value: 'art' }
+                ]
+              }
+            ]
+          }
+        ],
+        buttons: [
+          { text: '取消', action: 'cancel' },
+          { text: '确认', type: 'primary', action: 'confirm' }
+        ]
+      }
+    }
+  },
+
+  methods: {
+    // 通用新建项目
+    handleCreateProject() {
+      console.log('hhh')
+      this.dialogVisible = true
+    },
+    // // 弹窗关闭处理
+    // handleModalClose() {
+    //   this.isProjectModalVisible = false
+    // },
+    // 编辑项目
+    handleEditProject(id) {
+      console.log('编辑项目', id)
+    },
+    // 删除项目
+    handleDeleteProject(id) {
+      this.$confirm('确定要删除该项目吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.projectList = this.projectList.filter(item => item.id !== id)
+        this.$message({ type: 'success', message: '删除成功！' })
+      }).catch(() => {
+        this.$message({ type: 'info', message: '已取消删除' })
+      })
+    },
+    // 处理卡片hover事件
+    handleCardHover(cardId, isHover) {
+      this.hoveredCardId = isHover ? cardId : null
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.project-management {
+  background-color: #141414;
+  min-height: 100vh;
+  padding: 24px;
+  color: #fff;
+}
+
+.top {
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.el-input {
+border-radius: 15px;
+  width: 300px;
+}
+
+.el-dropdown {
+  color: #fff;
+}
+
+.el-input__prefix {
+  color: #999 !important;
+}
+
+.operation-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.project-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.project-card {
+  width: 310px;
+  height: 260px;
+  background-color: #1f1f1f;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+
+  .card-inner {
+    height: 100%;
+    min-height: 100%;
+  }
+
+  // hover时卡片轻微提亮
+  &:hover {
+    background-color: #282828;
+    transform: translateY(-2px);
+  }
+
+  .project-cover {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: all 0.2s ease;
+    }
+
+    // hover时图片轻微缩放
+    &:hover img {
+      transform: scale(1.02);
+    }
+
+    .tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      color: #fff;
+      cursor: pointer;
+      background-color: rgba(0, 0, 0, 0.7);
+      border-radius: 4px;
+      padding: 4px;
+      font-size: 16px;
+    }
+
+    .delete-btn:hover {
+      background-color: rgba(255, 0, 0, 0.7);
+    }
+  }
+
+  // 基础信息区域：默认显示，和按钮区域占同一位置
+  .project-info {
+    padding: 20px;
+    transition: all 0.2s ease;
+
+    .project-name {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 15px;
+      width: 90px;
+      height: 18px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+
+    .project-time {
+      font-size: 12px;
+      color: #999;
+    }
+  }
+
+
+  .project-actions {
+    padding: 12px;
+    transition: all 0.2s ease;
+
+    .action-btn {
+      width: 100%;
+      border-radius: 4px;
+      height: 36px;
+      border: none;
+      background-color: #409eff;
+    }
+
+    .edit-btn:hover,
+    .create-btn:hover {
+      background-color: #66b1ff;
+    }
+  }
+}
+
+.new-project-card {
+  border: 2px dashed #444;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+  width: 310px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.new-project-card:hover {
+  border-color: #666;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.new-project-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #999;
+
+  .el-icon-plus {
+    font-size: 28px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+  }
+
+  &:hover .el-icon-plus {
+    color: #409eff;
+    transform: scale(1.1);
+  }
+
+  span {
+    font-size: 14px;
+    transition: all 0.2s ease;
+  }
+
+  &:hover span {
+    color: #fff;
+  }
+}
+
+.list-footer {
+  text-align: center;
+  color: #999;
+  margin-top: 40px;
+  font-size: 14px;
+}
+</style>

@@ -1,0 +1,76 @@
+/* 全局样式 */
+body {
+  height: 100%;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-family: Microsoft YaHei, Arial, sans-serif;
+}
+
+label {
+  font-weight: 700;
+}
+
+html {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+#animeAI {
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* 禁用浏览器自动填充的白色背景 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  /* 核心：用透明背景覆盖浏览器默认的白色 */
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  /* 确保文字颜色不变 */
+  -webkit-text-fill-color: #fff !important;
+  /* 取消过渡效果，避免闪烁 */
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* 主按钮样式 */
+.btn-main {
+  height: 30px;
+  border: none;
+  color: #fff;
+  padding: 0 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  background: linear-gradient(90deg, #7a4cff 0%, #2a91f1 100%);
+  transition: all 0.3s;
+}
+.btn-main:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+.btn-main > span {
+  font-size: 16px;
+  font-weight: bold;
+  margin-right: 4px;
+}
+/* 此按钮样式 */
+.btn-sub {
+  height: 30px;
+  background: transparent;
+  border: 1px solid #8b5cf6;
+  color: #8b5cf6;
+  padding: 0 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+.btn-sub:hover {
+  background: rgba(139, 92, 246, 0.1);
+}

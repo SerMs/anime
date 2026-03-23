@@ -1,0 +1,255 @@
+<template>
+  <el-dialog :title="title" :visible.sync="visible" :width="width" :before-close="handleBeforeClose"
+    :close-on-click-modal="closeOnClickModal" class="common-dialog">
+    <div class="dialog-body" :style="bodyStyle">
+      <slot>
+        <el-form :model="localForm" label-width="100px" class="config-form" label-position="top">
+          <el-form-item v-for="field in (config.fields || [])" :key="field.key" :label="field.label"
+            :required="field.required" class="config-form-item">
+            <el-input v-if="field.type === 'input'" v-model="localForm[field.key]" :placeholder="field.placeholder" />
+
+            <div v-else-if="field.type === 'radio' || field.type === 'checkbox-group'" class="button-group">
+              <el-button v-for="opt in field.options || []" :key="opt.value"
+                :class="['option-btn', localForm[field.key] === opt.value && 'option-btn--active']"
+                @click="handleOptionClick(field, opt)">
+                {{ opt.label }}
+              </el-button>
+            </div>
+
+            <div v-else-if="field.type === 'combo'" class="combo-field-wrap">
+              <div v-for="subField in field.subFields || []" :key="subField.key" class="combo-sub-item"
+                :style="{ width: subField.width || '50%' }">
+                <label class="combo-sub-label" v-if="subField.label">
+                  {{ subField.label }}
+                  <span class="required-mark" v-if="subField.required">*</span>
+                </label>
+
+
+                <div v-if="subField.type === 'radio'" class="button-group">
+                  <el-button v-for="opt in subField.options || []" :key="opt.value"
+                    :class="['option-btn', localForm[subField.key] === opt.value && 'option-btn--active']"
+                    @click="handleOptionClick(subField, opt)">
+                    {{ opt.label }}
+                  </el-button>
+                </div>
+
+                <el-select v-else-if="subField.type === 'select'" v-model="localForm[subField.key]"
+                  :placeholder="subField.placeholder" class="select-field">
+                  <el-option v-for="opt in subField.options || []" :key="opt.value" :label="opt.label"
+                    :value="opt.value" />
+                </el-select>
+              </div>
+            </div>
+
+
+            <!-- 自定义上传区域（项目封面） -->
+            <div v-else-if="field.type === 'custom-upload'" class="custom-upload">
+              <el-button class="upload-btn gradient-btn">本地上传</el-button>
+              <span class="upload-separator">或者</span>
+              <el-button class="upload-btn gradient-btn">资产库选择</el-button>
+            </div>
+            <!-- 上传文件区域 -->
+            <div v-else-if="field.type === 'upload'" class="file-upload">
+              <el-button class="up">
+                <i class="el-icon-upload2"></i>上传文件
+              </el-button>
+              <div class="upload-tip-row">
+                <span class="upload-tip">{{ field.tip }}</span>
+                <el-link type="primary" class="upload-link">
+                  {{ field.linkText }}
+                </el-link>
+              </div>
+            </div>
+          </el-form-item>
+        </el-form>
+      </slot>
+    </div>
+
+    <div slot="footer" class="dialog-footer">
+      <slot name="footer" :handleCancel="handleCancel" :handleConfirm="handleConfirm">
+        <el-button v-for="btn in (config.buttons || [])" :key="btn.text" :type="btn.type"
+          @click="handleButtonClick(btn)">
+          {{ btn.text }}
+        </el-button>
+      </slot>
+    </div>
+  </el-dialog>
+</template>
+
+<script>
+export default {
+  name: 'CommonDialog',
+  props: {
+    visible: {
+      type: Boolean,
+      required: true,
+      default: false
+    },
+    title: {
+      type: String,
+      default: '提示'
+    },
+    width: {
+      type: String,
+    },
+    bodyMaxHeight: {
+      type: String,
+      default: ''
+    },
+    closeOnClickModal: {
+      type: Boolean,
+      default: false
+    },
+    config: {
+      type: Object,
+      required: false,
+      default: () => ({})
+    },
+    form: {
+      type: Object,
+      required: false,
+      default: () => ({})
+    }
+  },
+  data() {
+    return {
+      localForm: { ...this.form }
+    };
+  },
+  watch: {
+    form: {
+      handler(newVal) {
+        this.localForm = { ...newVal };
+      },
+      deep: true
+    }
+  },
+  computed: {
+    bodyStyle() {
+      return this.bodyMaxHeight
+        ? { maxHeight: this.bodyMaxHeight, overflow: 'auto' }
+        : {};
+    }
+  },
+  methods: {
+    // 统一处理按钮组选中逻辑（单选）
+    handleOptionClick(field, opt) {
+      this.$set(this.localForm, field.key, opt.value);
+    },
+    handleBeforeClose() {
+      this.handleCancel();
+    },
+    handleCancel() {
+      this.$emit('update:visible', false);
+      this.$emit('cancel');
+    },
+    handleConfirm() {
+      this.$emit('update:form', { ...this.localForm });
+      this.$emit('confirm', { ...this.localForm });
+    },
+    handleButtonClick(btn) {
+      if (btn.action === 'cancel') {
+        this.handleCancel();
+      } else if (btn.action === 'confirm') {
+        this.handleConfirm();
+      } else {
+        this.$emit(btn.action || 'custom', { ...this.localForm });
+      }
+    }
+  }
+};
+</script>
+
+<style scoped lang="scss">
+@import "@/styles/element-variables.scss";
+.dialog-body {
+  padding: 4px 0 12px;
+}
+
+.config-form-item+.config-form-item {
+  margin-top: 18px;
+}
+.upload-btn {
+    width: 120px;
+    height: 36px;
+    line-height: 36px;
+    padding: 0;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+
+    /* 添加渐变效果类 */
+    &.gradient-btn {
+      @extend .el-button--primary;
+
+      /* 悬停效果 - 稍微增强渐变和阴影 */
+      &:hover {
+        background-image: linear-gradient(90deg, #6a8dff, #af5bff);
+        box-shadow: 0 0 12px rgba(159, 75, 255, 0.8);
+        transform: translateY(-2px);
+      }
+
+      /* 点击效果 - 轻微下压 */
+      &:active {
+        transform: translateY(1px);
+        box-shadow: 0 0 6px rgba(159, 75, 255, 0.5);
+      }
+    }
+  }
+
+
+ .combo-field-wrap{
+  display: flex;
+    align-items: flex-end;
+    gap: 24px;
+ }
+.button-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+
+.option-btn {
+  width: 240px ;
+  height: 30px ;
+  line-height: 30px ;
+  padding: 0 ;
+  text-align: center;
+  border-radius: 5px;
+}
+.option-btn--active {
+  @extend .el-button--primary;
+}
+.custom-upload {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 80px;
+  background-color: #242424;
+  text-align: center;
+  border-radius: 15px;
+  .upload-btn {
+    width: 100px;
+    height: 30px;
+    line-height: 30px;
+    padding: 0;
+  }
+}
+.up{
+  width: 500px;
+  height: 60px;
+}
+.upload-link {
+  padding: 0;
+}
+
+.dialog-footer {
+  text-align: right;
+  padding: 10px 24px 8px;
+  border-top: 1px solid $--border-color-base;
+}
+
+</style>

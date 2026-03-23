@@ -1,0 +1,549 @@
+<template>
+  <div class="storyboard-container">
+    <div class="top">
+      <div class="top-left">
+        <el-button class="back-btn" icon="el-icon-back" @click="goBack"></el-button>
+        <div class="title-wrapper">
+          <!-- 普通显示状态 -->
+          <span v-if="!isEditingTitle" class="main-title-text" @click="startEditTitle">
+            {{ mainTitle }}
+          </span>
+          <!-- 编辑输入状态 -->
+          <el-input v-else ref="titleInput" v-model="mainTitle" class="title-edit-input" @blur="saveTitle"
+            @keyup.enter="saveTitle" />
+          <i class="el-icon-edit pencil-icon" @click="startEditTitle"></i>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="edit">
+      <!-- 左侧：资产库 -->
+      <div class="panel asset-panel">
+        <div class="panel-header">
+          <span class="panel-title">资产库</span>
+          <el-button size="mini" class="edit-btn">去编辑</el-button>
+        </div>
+        <div class="asset-tabs">
+          <el-tabs v-model="activeAssetTab" size="mini" class="asset-tab-container">
+            <el-tab-pane name="character">
+              <template #label>
+                <el-button size="mini" class="tab-btn"
+                  :class="{ active: activeAssetTab === 'character' }">人物</el-button>
+              </template>
+              <div class="asset-list">
+                <div class="asset-item">
+                  <div class="asset-cover">
+                    <img src="https://picsum.photos/120/120?random=1" alt="杨铁心" />
+                  </div>
+                  <div class="asset-info">
+                    <h4>杨铁心-壮年时期<br>-武人装束</h4>
+                    <p>二十来岁的汉子，面皮白净，目光锐利，身轻如燕</p>
+                  </div>
+                </div>
+              </div>
+            </el-tab-pane>
+            <el-tab-pane name="scene">
+              <template #label>
+                <el-button size="mini" class="tab-btn" :class="{ active: activeAssetTab === 'scene' }">场景</el-button>
+              </template>
+              <div class="asset-list">
+                <div class="asset-item">
+                  <div class="asset-cover">
+                    <img src="https://picsum.photos/120/120?random=2" alt="牛家村" />
+                  </div>
+                  <div class="asset-info">
+                    <h4>牛家村-江南水乡<br>-南宋时期</h4>
+                    <p>江南小村，依河而建，白墙黑瓦，民风淳朴</p>
+                  </div>
+                </div>
+              </div>
+            </el-tab-pane>
+            <el-tab-pane name="item">
+              <template #label>
+                <el-button size="mini" class="tab-btn" :class="{ active: activeAssetTab === 'item' }">物品</el-button>
+              </template>
+              <div class="asset-list">
+                <div class="asset-item">
+                  <div class="asset-cover">
+                    <img src="https://picsum.photos/120/120?random=3" alt="铁枪" />
+                  </div>
+                  <div class="asset-info">
+                    <h4>铁枪-杨家祖传<br>-丈八长度</h4>
+                    <p>精铁打造，枪头锋利，重三十斤，乃杨家枪法专用兵器</p>
+                  </div>
+                </div>
+              </div>
+            </el-tab-pane>
+          </el-tabs>
+        </div>
+      </div>
+
+      <!-- 中间：分集列表 -->
+      <div class="panel episode-panel">
+        <div class="panel-header">
+          <span class="panel-title">分集列表</span>
+          <el-button size="mini" class="add-btn">新增分集</el-button>
+        </div>
+        <div class="episode-list">
+          <div class="episode-item" v-for="item in episodeList" :key="item.id">
+            <div class="episode-cover">
+              <img :src="item.cover" :alt="item.title" />
+            </div>
+            <div class="episode-info">
+              <div class="episode-title">
+                <div class="leftTitle">
+                  <span class="episode-name">{{ item.title }}</span>
+                  <el-progress type=line class="episode-progress" :percentage="Number(item.progress) || 0"
+                    :stroke-width="17" :text-inside="true" :format="(percentage) => `完成度${percentage}%`"></el-progress>
+                </div>
+                <div class="episode-actions">
+                  <el-button class="icon-btn-14" icon="el-icon-edit"></el-button>
+                  <el-button class="icon-btn-14" icon="el-icon-delete"></el-button>
+                </div>
+              </div>
+              <p class="episode-desc">{{ item.desc }}</p>
+              <div class="episode-stats">
+                <span>分镜 <span class="num-large">{{ item.shotCount }}</span></span>
+                <span>|</span>
+                <span>图片 <span class="num-large">{{ item.imageCount }} </span></span>
+                <span>|</span>
+                <span>视频 <span class="num-large">{{ item.videoCount }}</span></span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：分镜列表 -->
+      <div class="panel shot-panel">
+        <div class="panel-header">
+          <span class="panel-title">分镜列表</span>
+          <el-button size="mini" class="workbench-btn">工作台</el-button>
+        </div>
+        <div class="shot-list">
+          <div class="shot-item" v-for="item in shotList" :key="item.id">
+            <div class="shot-title">
+              <span>{{ item.title }}</span>
+              <div class="shot-type">
+                <!-- 图片状态 -->
+                <span :class="{ 'text-success': item.hasImage, 'text-danger': !item.hasImage }">
+                  图片
+                  <i v-if="item.hasImage" class="el-icon-check"></i>
+                  <i v-else class="el-icon-close"></i>
+                </span>
+
+                <!-- 视频状态 -->
+                <span :class="{ 'text-success': item.hasVideo, 'text-danger': !item.hasVideo }">
+                  视频
+                  <i v-if="item.hasVideo" class="el-icon-check"></i>
+                  <i v-else class="el-icon-close"></i>
+                </span>
+              </div>
+            </div>
+            <div class="shot-content" v-if="item.hasImage">
+              <img :src="item.content" :alt="item.title" />
+            </div>
+            <div v-else>
+              <p>{{ item.desc }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: "StoryboardManager",
+  data() {
+    return {
+      activeAssetTab: "character",
+      // 仅保留主标题编辑（副标题移除，符合截图样式）
+      mainTitle: "射雕英雄传",
+      isEditingTitle: false,
+      // 原有数据不变
+      episodeList: [
+        {
+          id: 1,
+          title: "第1集",
+          progress: 80,
+          cover: "https://picsum.photos/80/80?random=10",
+          desc: "二十来岁的汉子，面皮白净，目光锐利，身轻如燕",
+          shotCount: 50,
+          imageCount: 50,
+          videoCount: 50,
+        },
+        {
+          id: 2,
+          title: "第2集",
+          progress: 65,
+          cover: "https://picsum.photos/80/80?random=11",
+          desc: "二十来岁的汉子，面皮白净，目光锐利，身轻如燕",
+          shotCount: 45,
+          imageCount: 40,
+          videoCount: 10,
+        },
+      ],
+      shotList: [
+        {
+          id: 1,
+          title: "分镜一",
+          hasImage: true,
+          hasVideo: false,
+          content: "https://picsum.photos/400/200?random=20",
+        },
+        {
+          id: 2,
+          title: "分镜二",
+          hasImage: true,
+          hasVideo: true,
+          content: "https://picsum.photos/400/200?random=21",
+        },
+        {
+          id: 3,
+          title: "分镜三",
+          hasImage: false,
+          hasVideo: false,
+          desc: "二十来岁的汉子，面皮白净，目光锐利，身轻如燕",
+        },
+      ],
+    };
+  },
+  methods: {
+    //回到上一页
+    goBack(){
+      window.history.back();
+    },
+    // 开始编辑主标题
+    startEditTitle() {
+      this.isEditingTitle = true;
+      this.$nextTick(() => {
+        if (this.$refs.titleInput) {
+          this.$refs.titleInput.focus();
+        }
+      });
+    },
+    // 保存主标题
+    saveTitle() {
+      this.isEditingTitle = false;
+      console.log("标题已保存：", this.mainTitle);
+    },
+    editAllTitle() {
+      this.startEditTitle();
+    },
+  },
+};
+</script>
+
+<style scoped lang="scss">
+@import "@/styles/element-variables.scss";
+
+.storyboard-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #03101A;
+  color: #fff;
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background-color: #03101A;
+  border-bottom: 1px solid #1e293b;
+  flex-shrink: 0;
+  height: 40px;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #fff;
+
+  &:hover,
+  &:focus {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+}
+
+.title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.main-title-text {
+  font-size: 20px;
+  font-weight: 400;
+  height: 20px;
+  color: #8B5CF6;
+  text-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
+  cursor: pointer;
+}
+
+.edit {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.panel {
+  background-color: #121212;
+  border-radius: 8px;
+  margin: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.edit-btn,
+.add-btn,
+.workbench-btn {
+  @include primary-button-style;
+
+  &:hover,
+  &:focus,
+  &:active {
+    @include primary-button-style;
+  }
+}
+
+.asset-panel {
+  flex: 4;
+  min-width: 260px;
+  overflow: hidden;
+}
+
+.asset-tabs {
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.asset-tab-container {
+  --el-tabs-header-height: auto !important;
+}
+
+.tab-btn:hover,
+.tab-btn.active {
+  @include primary-button-style;
+}
+
+.asset-list {
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 4px;
+}
+
+.asset-item {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #1e293b;
+}
+
+.asset-cover img {
+  width: 100px;
+  height: 120px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.asset-info h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.asset-info p {
+  margin: 0;
+  font-size: 12px;
+  color: #a0a0b8;
+  line-height: 1.5;
+}
+
+.episode-panel {
+  flex: 7;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.episode-list {
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 4px;
+}
+
+.episode-item {
+  display: flex;
+  gap: 12px;
+  padding: 2px;
+  height: 125px;
+  background-color: #242424;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.episode-cover img {
+  width: 97px;
+  height: 115px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.episode-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.episode-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.episode-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.episode-progress {
+  width: 67px;
+  height: 20px;
+}
+
+.episode-desc {
+  margin: 0 0 20px 0;
+  font-size: 12px;
+  color: #a0a0b8;
+  overflow: hidden;
+}
+
+.episode-stats {
+  font-size: 12px;
+  color: #80809a;
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  .num-large {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-left: 8px;
+    }
+}
+
+.episode-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-right: 5px;
+}
+.leftTitle{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.icon-btn-14 {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+
+}
+
+
+.shot-panel {
+  flex: 7;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.shot-list {
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 4px;
+}
+
+.shot-item {
+  background-color: #242424;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.shot-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.shot-type {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.text-success {
+  color: #2D8FF2;
+}
+.text-danger{
+  color: #FF1919;
+}
+.shot-content {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.shot-content img {
+  width: 440px;
+  height: 180px;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
+}
+
+.shot-content p {
+  color: #a0a0b8;
+  line-height: 1.5;
+}
+</style>

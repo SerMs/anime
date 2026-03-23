@@ -1,0 +1,15 @@
+const state = {
+  winWidth: 1366, // 浏览器窗口 长 分辨率
+  winHeight: 768 // 浏览器窗口 高 分辨率
+};
+
+const mutations = {};
+
+const actions = {};
+
+export default {
+  namespaced: true,
+  state,
+  mutations,
+  actions
+};

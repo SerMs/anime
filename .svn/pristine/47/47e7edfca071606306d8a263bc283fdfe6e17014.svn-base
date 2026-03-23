@@ -1,0 +1,5 @@
+const getters = {
+  winWidth: state => state.common.winWidth,
+  winHeight: state => state.common.winHeight
+};
+export default getters;

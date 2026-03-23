@@ -1,0 +1,18 @@
+
+const state = {
+
+  teamId: 4
+}
+
+const mutations = {
+}
+
+const actions = {
+}
+
+export default {
+  namespaced: true, // 开启命名空间，避免冲突
+  state,
+  mutations,
+  actions
+}

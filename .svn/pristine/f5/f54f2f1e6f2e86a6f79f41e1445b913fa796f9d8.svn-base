@@ -1,0 +1,77 @@
+// 字体路径
+$--font-path: "~element-ui/lib/theme-chalk/fonts";
+@mixin primary-button-style {
+  background-image: linear-gradient(90deg, #5a7dff, #9f4bff);
+  border: none;
+  box-shadow: 0 0 8px rgba(159, 75, 255, 0.6);
+  color: #ffffff;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+$--color-primary: #5a7dff;
+$--dialog-background-color: #1d1d1d;
+$--card-background-color: #1d1d1d;
+$--select-background-color: #1d1d1d; // select输入框背景
+$--color-text-primary: #ffffff;
+$--color-text-regular: rgba(255, 255, 255, 0.85);
+$--border-color-base: rgba(255, 255, 255, 0.12);
+$--background-color-base: #151515;
+
+$--color-white: #1d1d1d; // 下拉面板基础背景
+$--dropdown-menuItem-hover-fill: rgba(90, 125, 255, 0.1); // 选项hover背景
+$--border-color-lighter: rgba(255, 255, 255, 0.12); // 下拉面板边框/分割线
+$--dropdown-menuItem-hover-color: #ffffff; // 选项hover文字色
+$--dropdown-menu-box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3); // 下拉面板阴影
+$--font-color-disabled-base: rgba(255, 255, 255, 0.4); // 禁用选项文字色
+
+
+$--button-default-background-color: #242424;
+$--button-default-font-color: #ffffff;
+$--button-default-border-color: transparent;
+$--button-default-active-background-color: #242424;
+
+
+$--input-background-color: $--select-background-color;
+$--input-text-color: $--color-text-primary;
+$--input-border-color: $--border-color-base;
+$--input-hover-border-color: $--color-primary;
+$--input-border-radius: 15px;
+
+$--tabs-header-border-color: transparent !default;
+$--tabs-ink-bar-color: transparent !default;
+$--border-color-light: transparent !default;
+
+@import "~element-ui/packages/theme-chalk/src/index";
+
+.el-button--primary {
+  @include primary-button-style;
+}
+.el-tabs__active-bar {
+  display: none !important;
+}
+.el-button {
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+.el-progress-bar__inner {
+  background: linear-gradient(90deg, #5a7dff, #9f4bff);
+  border-radius: 6px;
+}
+
+.el-icon-edit,
+.el-icon-delete {
+  color: #999999;
+}
+
+/* 统一去掉 el-button 在 hover / focus 等状态下的高亮样式，保持与默认状态一致 */
+.el-button:hover,
+.el-button:focus,
+.el-button:active,
+.el-button.is-active {
+  color: $--button-default-font-color;
+  background-color: $--button-default-background-color;
+  border-color: $--button-default-border-color;
+  box-shadow: none;
+  outline: none;
+}
